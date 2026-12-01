@@ -17,7 +17,8 @@ bedieneinheit/
     │   ├── model.h       Daten, die angezeigt werden (Temperatur, CO2, Licht, ...)
     │   └── hal.h         Funktionen, die die Hardware-Schicht bereitstellen muss
     ├── sim/main.c        Hardware-Schicht PC: SDL-Fenster, Fake-Sensoren
-    └── esp32/            Hardware-Schicht Panel: LovyanGFX, Touch, (später) Sensoren + Hub
+    ├── esp32/            Hardware-Schicht Panel: LovyanGFX, Touch, (später) Sensoren + Hub
+    └── co_sensor/        Code für CO-Test
 ```
 
 Die Regel: **In `src/app/` steht nie etwas Hardware-Spezifisches.** Braucht die UI etwas von der Hardware
@@ -115,6 +116,19 @@ Die Firmware erkennt das selbst (`touch_reset_v3()` in `src/esp32/main.cpp`).
 
 > Die Panel-Firmware ist noch nicht auf echter Hardware getestet. Falls das Bild verschoben ist oder flackert,
 > zuerst `freq_write` in `src/esp32/LGFX_CrowPanel7.h` auf `12000000` senken.
+
+## ZE07-CO-Sensor testen
+
+Für einen separaten UART-Test des Winsen ZE07-CO:
+
+1. Sensor-TX (3,3-V-TTL-Ausgang) mit GPIO43 (UART0 TX, als RX verwendet) verbinden und gemeinsame Masse anschließen.
+2. Den Sensor separat mit 5–12 V versorgen.
+3. Bauen und flashen mit `pio run -e ze07_co -t upload`. Status und Messwerte erscheinen auf dem Panel.
+
+Die Testfirmware liest automatische 9-Byte-Messframes mit 9600 Baud, prüft Header und Prüfsumme und zeigt die
+CO-Konzentration in ppm an. Zur Fehlersuche zeigt das Panel zusätzlich die zuletzt empfangenen UART-Bytes sowie
+die Anzahl gültiger und ungültiger Frames. Die Sensorausgabe kann erst nach der Aufwärmphase gültig sein; das Modul
+ist nicht für sicherheitskritische CO-Warnungen vorgesehen.
 
 ## Wie es weitergeht
 

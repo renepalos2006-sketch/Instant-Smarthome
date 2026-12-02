@@ -9,6 +9,9 @@ Header - TBD
 
 #include "Zigbee.h"
 
+// Each endpoint needs its own number, needs to be defined later? bc device discovery
+// #define SWITCH_ENDPOINT_NUMBER 5
+
 
 /* Zigbee switch configuration */
 // #define SWITCH_ENDPOINT_NUMBER 5
